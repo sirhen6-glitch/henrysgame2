@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Political Game — Prototype 0.2</title>
+<style>
+:root{--navy:#101d35;--blue:#315f9b;--royal:#4778bb;--ink:#1d2939;--muted:#667085;--line:#dce2ea;--paper:#f4f6f9;--white:#fff;--green:#16845b;--red:#b54747;--gold:#a87922}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#101d35,#203f6b);color:white;padding:22px max(20px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.06em}.brand small{display:block;font:11px/1.4 system-ui;letter-spacing:.18em;text-transform:uppercase;color:#c4d4e9}
+header .meta{font-size:12px;color:#d7e3f1;text-align:right}
+main{max-width:1240px;margin:22px auto;padding:0 18px 40px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,select,input,textarea{font:inherit}button{border:1px solid #cbd5e1;background:white;color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:600}button:hover{border-color:var(--blue);background:#f5f8fc}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover{background:#244b7d}button.danger{color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}.panel,.card{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #14233b08}.panel{padding:16px}.sidebar{align-self:start}.section-title{font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}.nav{display:grid;gap:5px}.nav button{text-align:left;border:0;background:transparent;padding:10px}.nav button.active{background:#eaf0f8;color:#1c477a}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.maincol{display:grid;gap:16px}.hero{padding:19px;background:linear-gradient(120deg,#fff,#f1f5fa);border:1px solid var(--line);border-radius:12px}.hero h1{font:26px Georgia,serif;margin:0 0 5px;color:var(--navy)}.hero p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:13px;background:white;border:1px solid var(--line);border-radius:10px}.stat strong{font-size:22px;display:block;color:var(--navy)}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.content{padding:18px}.content h2{font:22px Georgia,serif;margin:0 0 5px;color:var(--navy)}.content h3{font-size:15px;margin:18px 0 8px}.content p{margin:4px 0 12px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{display:block;font-size:12px;font-weight:650;color:#475467;margin:9px 0 4px}input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:7px;background:white;color:var(--ink)}textarea{min-height:74px;resize:vertical}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#edf2f8;color:#31557e;font-size:11px;font-weight:700}.pill.green{background:#e8f5ee;color:#14734f}.pill.gold{background:#fbf2df;color:#8a641d}.pill.red{background:#faeaea;color:#a33b3b}
+.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff}.item p{font-size:12px;color:var(--muted);margin:3px 0}.item strong{color:var(--navy)}.item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.notice{padding:11px 13px;background:#eef4fb;border-left:3px solid var(--royal);border-radius:6px;color:#344b68;font-size:12px;margin:10px 0}
+.log{max-height:300px;overflow:auto}.log-entry{padding:8px 0;border-bottom:1px solid #edf0f4;font-size:12px}.log-entry:last-child{border:0}
+.progress{height:6px;background:#edf0f4;border-radius:9px;overflow:hidden;margin-top:5px}.progress span{display:block;height:100%;background:var(--royal)} .timerbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:10px}.timer{font:700 22px ui-monospace,monospace;color:var(--navy);min-width:76px}.hourchip{font-weight:700;color:#315f9b}.action-cost{font-size:12px;color:var(--muted);padding:8px 10px;background:#f4f6f9;border-radius:7px;margin:8px 0}
+.hidden{display:none!important}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font-size:12px;padding:7px 10px}.tabs button.active{background:#eaf0f8;color:#1c477a;border-color:#c6d5e7}
+footer{text-align:center;color:#8a94a3;font-size:11px;margin:22px 0}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.sidebar{order:0}.nav{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}header .meta{text-align:left}}
+</style>
+</head>
+<body>
+<header><div class="brand">THE POLITICAL GAME<small>A living American political simulation · Prototype 0.2</small></div><div class="meta" id="headerMeta">Private world · 14 in-game days / 3 real-world minutes</div></header>
+<main>
+<div id="setup" class="panel content">
+  <div class="row"><div><h2>Create your political world</h2><p class="muted">Set up a private game for 2–4 friends. Each round covers 14 in-game days and lasts 3 real-world minutes. This prototype runs in one browser and saves locally.</p></div><span class="pill">NEW WORLD</span></div>
+  <div class="notice">This is a playable design prototype, not yet an online multiplayer service. To share one persistent world across different computers, the next build needs accounts, a hosted database, and a server-controlled turn clock.</div>
+  <div class="two">
+    <div><label>World name</label><input id="worldName" value="The Republic"></div>
+    <div><label>Active state</label><select id="worldState"></select></div>
+  </div>
+  <div class="two">
+    <div><label>Human players (2–4)</label><select id="playerCount"><option>2</option><option selected>3</option><option>4</option></select></div>
+    <div><label>In-game turn length</label><input value="14 days" disabled></div>
+  </div>
+  <h3>Player characters</h3><div id="playerForms" class="list"></div>
+  <div class="row" style="margin-top:16px"><span class="small">Real parties plus optional fictional parties · realistic rules · selective state simulation</span><button class="primary" onclick="createWorld()">Create world</button></div>
+</div>
+
+<div id="game" class="hidden">
+  <div class="toolbar">
+    <button onclick="showView('dashboard')" class="active">Overview</button><button onclick="showView('characters')">People & NPCs</button><button onclick="showView('government')">Government</button><button onclick="showView('actions')">Take actions</button><button onclick="showView('news')">News & turn</button><button onclick="resetWorld()" class="danger">New world</button>
+  </div>
+  <div class="grid">
+    <aside class="panel sidebar">
+      <p class="section-title">Your world</p><div id="worldSummary"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+      <p class="section-title">Switch player</p><select id="activePlayer" onchange="switchPlayer(this.value)"></select>
+      <div id="playerSummary" style="margin-top:12px"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+      <p class="section-title">World navigation</p><div class="nav">
+        <button onclick="showView('dashboard')">▦ Overview</button>
+        <button onclick="showView('characters')">♙ People & NPCs</button>
+        <button onclick="showView('government')">▤ Government</button>
+        <button onclick="showView('actions')">⚖ Actions</button>
+        <button onclick="showView('news')">▣ News & turn</button>
+      </div>
+    </aside>
+    <section class="maincol">
+      <div class="hero"><div class="row"><div><h1 id="viewTitle">Political overview</h1><p id="viewSubtitle">Your political world is taking shape.</p></div><span class="pill green" id="turnBadge">TURN 1 · OPEN</span></div></div>
+      <div class="timerbar"><div><div class="small">REAL-WORLD ROUND TIMER</div><div class="timer" id="roundTimer">03:00</div></div><div style="flex:1;min-width:150px"><div class="row"><span class="small">Round progress</span><span class="small" id="roundStatus">14 in-game days · Turn 1</span></div><div class="progress"><span id="roundProgress" style="width:0%"></span></div></div><div class="hourchip" id="hourSummary">72 hours available</div></div><div class="stats" id="stats"></div>
+      <div class="panel content" id="viewContent"></div>
+    </section>
+  </div>
+</div>
+<footer>THE POLITICAL GAME · Prototype 0.2 · Local browser save · Fictional NPCs and simulated outcomes</footer>
+</main>
+<script>
+const states=["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+const parties=["Democratic","Republican","Independent","Green","Libertarian","Forward"];
+const fictional=["Civic Alliance","Progress Party","National Union","Liberty Coalition","Common Ground Party"];
+const offices=["City Council Member","City Council President","Mayor","County Commissioner","County Executive","State Representative","State Senator","Speaker of the House","Senate President","Governor","Lieutenant Governor","U.S. Representative","U.S. Senator","House Speaker","Senate Majority Leader","Vice President","President"];
+const cabinet=["Secretary of State","Secretary of the Treasury","Secretary of Defense","Attorney General","Secretary of the Interior","Secretary of Agriculture","Secretary of Commerce","Secretary of Labor","Secretary of Health and Human Services","Secretary of Housing and Urban Development","Secretary of Transportation","Secretary of Energy","Secretary of Education","Secretary of Veterans Affairs","Secretary of Homeland Security","White House Chief of Staff","Press Secretary","National Security Advisor","OMB Director"];
+const first=["Alex","Jordan","Morgan","Taylor","Casey","Riley","Cameron","Avery","Jamie","Drew","Reese","Parker","Quinn","Elliot","Madison","Daniel","Samuel","Victoria","Elizabeth","Marcus","Natalie","Thomas","Gabriel","Rebecca","Christopher","Olivia","Benjamin","Katherine","Andrew","Sophia","Michael","Emily","Jonathan","Claire","Nicholas","Grace","David","Lauren","Anthony","Sarah"];
+const last=["Bennett","Caldwell","Whitmore","Hayes","Sullivan","Brooks","Parker","Reynolds","Foster","Mitchell","Carter","Morgan","Ellis","Prescott","Turner","Collins","Ramirez","Walsh","Donovan","Mercer","Price","Hughes","Bishop","Fletcher","Coleman","Dawson","Pierce","Murray","West","Sinclair"];
+const traits=["ambitious","pragmatic","ideological","loyal","charismatic","cautious","combative","collaborative","media-savvy","policy-focused"];
+let game=null,view="dashboard",active=0;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function playerForm(i){return `<div class="item"><strong>Player ${i+1}</strong><div class="formrow"><div><label>Character name</label><input id="pname${i}" value="${["Alex Morgan","Jordan Bennett","Taylor Brooks","Casey Ellis"][i]}"></div><div><label>Starting office</label><select id="poffice${i}">${offices.map((o,j)=>`<option ${j===(i===0?2:i===1?5:12)?"selected":""}>${o}</option>`).join("")}</select></div></div><div class="formrow"><div><label>Party</label><select id="pparty${i}">${parties.map(p=>`<option>${p}</option>`).join("")}<optgroup label="Fictional parties">${fictional.map(p=>`<option>${p}</option>`).join("")}</optgroup></select></div><div><label>Political background</label><select id="pback${i}"><option>Community organizer</option><option>Attorney</option><option>Business owner</option><option>Educator</option><option>Public servant</option><option>Political staffer</option><option>Military veteran</option><option>Political newcomer</option></select></div></div></div>`}
+function initSetup(){ $("worldState").innerHTML=states.map(s=>`<option ${s==="Rhode Island"?"selected":""}>${s}</option>`).join(""); renderPlayerForms(); }
+function renderPlayerForms(){let n=+$("playerCount").value;$("playerForms").innerHTML=Array.from({length:n},(_,i)=>playerForm(i)).join("");}
+$("playerCount").addEventListener("change",renderPlayerForms);
+function makeNPC(i){let party=rand(parties.concat(fictional.slice(0,2)));return {id:"n"+i,name:rand(first)+" "+rand(last),age:28+Math.floor(Math.random()*43),party,office:rand(["State Representative","State Senator","Mayor","City Council Member","County Commissioner","Governor","U.S. Representative","Political consultant","Journalist","Party chair","Business owner","Union leader"]),ideology:Math.floor(Math.random()*101),ambition:Math.floor(Math.random()*101),charisma:Math.floor(Math.random()*101),loyalty:Math.floor(Math.random()*101),pragmatism:Math.floor(Math.random()*101),trait:rand(traits),relationship:Math.floor(Math.random()*31)-10,goal:rand(["build party influence","win a leadership position","advance a policy agenda","seek higher office","protect their political standing","expand their public profile"]),bio:rand(["A former local official with deep community ties.","A policy specialist who built a reputation in public service.","A rising party figure with a growing donor network.","A well-connected civic leader entering electoral politics.","A longtime legislator known for careful negotiations."]),history:[]};}
+function createWorld(){let n=+$("playerCount").value,players=[];for(let i=0;i<n;i++){let name=$("pname"+i).value.trim()||"Player "+(i+1);players.push({id:"p"+i,name,office:$("poffice"+i).value,party:$("pparty"+i).value,background:$("pback"+i).value,approval:50+Math.floor(Math.random()*11),influence:20,funds:25000,reputation:35,hours:72,actions:[],relationships:{},isHuman:true});}
+game={name:$("worldName").value||"The Republic",state:$("worldState").value,turn:1,day:1,turnLength:14,roundDurationMs:180000,roundEndsAt:Date.now()+180000,roundResolved:false,players,npcs:Array.from({length:120},(_,i)=>makeNPC(i)),news:[],bills:[],appointments:{},cabinet:{},votes:[],started:Date.now()};game.news.push({date:"Turn 1",title:"A new political world begins",body:`${game.name} is established. ${game.state} is the active state, while the rest of the country continues in background simulation.`});active=0;save();$("setup").classList.add("hidden");$("game").classList.remove("hidden");$("activePlayer").innerHTML=players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");render();}
+function save(){localStorage.setItem("politicalGamePrototype02",JSON.stringify(game));}
+function load(){try{let s=localStorage.getItem("politicalGamePrototype02");if(s){game=JSON.parse(s);game.roundDurationMs=180000;game.turnLength=14;game.players.forEach(p=>{if(typeof p.hours!=="number")p.hours=72;});if(!game.roundEndsAt)game.roundEndsAt=Date.now()+180000;if(game.roundResolved===undefined)game.roundResolved=false;$("setup").classList.add("hidden");$("game").classList.remove("hidden");$("activePlayer").innerHTML=game.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");render();}}catch(e){console.warn(e)}}
+function current(){return game.players[active]}
+function switchPlayer(v){active=+v;render();}
+function stat(label,val){return `<div class="stat"><span>${label}</span><strong>${val}</strong></div>`}
+function render(){if(!game)return;$("headerMeta").textContent=`${game.name} · ${game.state} active · ${"14-day"} turns`;$("worldSummary").innerHTML=`<strong>${esc(game.name)}</strong><p class="small">${esc(game.state)} · ${game.players.length} players</p><span class="pill">Turn ${game.turn}</span>`;let p=current();$("playerSummary").innerHTML=`<strong>${esc(p.name)}</strong><p class="small">${esc(p.office)}<br>${esc(p.party)}</p><span class="pill">${p.approval}% approval</span><p class="small"><strong>${p.hours} / 72 hours</strong> remaining this round</p>`;$("activePlayer").value=String(active);$("stats").innerHTML=stat("Approval",p.approval+"%")+stat("Influence",p.influence)+stat("Campaign funds","$"+p.funds.toLocaleString())+stat("Reputation",p.reputation);$("turnBadge").textContent=`TURN ${game.turn} · OPEN`;renderView();}
+function showView(v){view=v;document.querySelectorAll(".toolbar button").forEach(b=>b.classList.toggle("active",b.textContent.toLowerCase().includes(v==="dashboard"?"overview":v==="characters"?"people":v==="government"?"government":v==="actions"?"actions":"news")));renderView();}
+function renderView(){let p=current();let title="",sub="",body="";
+if(view==="dashboard"){title="Political overview";sub=`${p.name} · ${p.office} · ${game.state}`;body=`<h2>Your political position</h2><p>You are serving as <strong>${esc(p.office)}</strong> in ${esc(game.state)}. Your political standing, relationships, and resources will change as the world advances.</p><div class="notice">Two-week turn ${game.turn}. Select actions, meet NPCs, and coordinate with other human players before advancing the calendar.</div><h3>Recent developments</h3>${newsHTML(4)}<h3>Your current objectives</h3><div class="list"><div class="item"><strong>Build political capital</strong><p>Meet community leaders, strengthen relationships, and develop influence.</p></div><div class="item"><strong>Shape public policy</strong><p>Introduce a proposal or negotiate with legislators and executive officials.</p></div><div class="item"><strong>Plan your next move</strong><p>Explore leadership opportunities, appointments, or a future campaign.</p></div></div>`;}
+if(view==="characters"){title="People & political relationships";sub="Meet the human players and the randomly generated political world.";body=`<h2>Human players</h2><div class="list">${game.players.map((x,i)=>`<div class="item"><div class="row"><strong>${esc(x.name)}</strong><span class="pill">${esc(x.office)}</span></div><p>${esc(x.party)} · ${esc(x.background)} · Approval ${x.approval}%</p></div>`).join("")}</div><h3>NPC directory · ${game.npcs.length} characters</h3><div class="row"><input id="npcSearch" placeholder="Search characters, offices, parties..." oninput="filterNPCs()" style="max-width:330px"><select id="npcFilter" onchange="filterNPCs()" style="max-width:190px"><option value="">All NPC roles</option>${["State Representative","State Senator","Mayor","City Council Member","Governor","U.S. Representative","Journalist","Party chair","Political consultant"].map(x=>`<option>${x}</option>`).join("")}</select></div><div id="npcList" class="list" style="margin-top:10px">${npcHTML(game.npcs.slice(0,12))}</div><button style="margin-top:10px" onclick="showAllNPCs()">Show all NPCs</button>`;}
+if(view==="government"){title="Government & institutions";sub="Political authority, leadership, legislation, and appointments.";body=`<h2>Government of ${esc(game.state)}</h2><p class="muted">The active state receives detailed simulation. Other states remain represented in the national background.</p><div class="two"><div class="item"><strong>Executive branch</strong><p>Governor, lieutenant governor, executive agencies, and state appointments.</p></div><div class="item"><strong>Legislative branch</strong><p>State House and Senate, committees, leadership, bills, and votes.</p></div></div><h3>Leadership opportunities</h3><p>Leadership positions are separate from elected seats. Legislators can seek chamber leadership through internal votes.</p><div class="list">${["City Council President","Speaker of the House","Senate President","House Speaker","Senate Majority Leader"].map(o=>`<div class="item"><div class="row"><strong>${o}</strong><button onclick="seekLeadership('${o}')">Seek support</button></div><p>Requires political relationships and support from eligible officeholders.</p></div>`).join("")}</div><h3>Federal executive · Presidential cabinet</h3><p class="muted">If a player becomes President, they can fill these positions with NPCs or other eligible characters.</p><div class="two">${cabinet.map(role=>`<div class="item"><strong>${role}</strong><p>${game.cabinet[role]?`Appointed: ${esc(game.cabinet[role])}`:"Vacant / not yet appointed"}</p></div>`).join("")}</div><h3>Legislation in progress</h3>${game.bills.length?`<div class="list">${game.bills.map(b=>`<div class="item"><strong>${esc(b.title)}</strong><p>${esc(b.sponsor)} · ${esc(b.status)}</p></div>`).join("")}</div>`:"<p class='muted'>No bills have been introduced yet.</p>"}`;}
+if(view==="actions"){title="Take political action";sub="Choose how to spend your time and political capital this turn.";body=`<h2>Actions for ${esc(p.name)}</h2><div class="notice">Each character has 72 action-hours per round. Actions consume time as well as money. The round ends after 3 real-world minutes, or sooner if every player has used all 72 hours.</div><div class="two"><div><label>Action</label><select id="actionType" onchange="updateActionCost()"><option value="townhall">Hold a town hall</option><option value="fundraiser">Host a fundraiser</option><option value="meeting">Meet an NPC politician</option><option value="policy">Draft and introduce legislation</option><option value="party">Attend a party meeting</option><option value="media">Give a media interview</option><option value="campaign">Build campaign organization</option><option value="leadership">Organize a leadership vote</option></select></div><div><label>Target / subject</label><input id="actionTarget" placeholder="e.g. local transportation funding"></div></div><div id="actionCost" class="action-cost">Cost: 8 hours · $500</div><label>Notes (optional)</label><textarea id="actionNotes" placeholder="What do you want to accomplish?"></textarea><button class="primary" id="submitAction" onclick="performAction()">Submit action</button><h3>Your actions this turn</h3>${p.actions.length?`<div class="list">${p.actions.map(a=>`<div class="item"><strong>${esc(a.name)}</strong><p>${esc(a.target||"No target")} · ${esc(a.result)}</p></div>`).join("")}</div>`:"<p class='muted'>No actions taken yet.</p>"}`;}
+if(view==="news"){title="News & turn management";sub="Developments, deadlines, and the shared political calendar.";body=`<h2>Political news</h2>${newsHTML(30)}<h3>Turn management</h3><div class="item"><div class="row"><div><strong>Turn ${game.turn}</strong><p>${"14-day"} cycle · ${game.players.length} human players</p></div><span class="pill green">Open</span></div><p>The round ends automatically when the 3-minute timer expires, or sooner when every player has used all 72 hours. You can also end it early.</p><button class="primary" onclick="advanceTurn()">End round early</button></div><div class="notice">In this local prototype, any player can advance the turn. The online version will use a shared deadline and server-controlled resolution.</div>`;}
+$("viewTitle").textContent=title;$("viewSubtitle").textContent=sub;$("viewContent").innerHTML=body;if(view==="actions")updateActionCost();}
+function npcHTML(list){return list.map(n=>`<div class="item"><div class="row"><strong>${esc(n.name)}</strong><span class="pill">${esc(n.office)}</span></div><p>${esc(n.party)} · Age ${n.age} · ${esc(n.trait)} · Ambition ${n.ambition}/100</p><p>${esc(n.bio)} Goal: ${esc(n.goal)}.</p><div class="item-actions"><button onclick="interact('${n.id}','meet')">Request meeting</button><button onclick="interact('${n.id}','support')">Seek support</button><button onclick="interact('${n.id}','talk')">Talk politics</button></div></div>`).join("");}
+function filterNPCs(){let q=($("npcSearch")?.value||"").toLowerCase(),f=$("npcFilter")?.value||"";let a=game.npcs.filter(n=>(!q||(n.name+" "+n.office+" "+n.party+" "+n.trait).toLowerCase().includes(q))&&(!f||n.office===f));$("npcList").innerHTML=npcHTML(a.slice(0,30))||"<p class='muted'>No matching characters.</p>";}
+function showAllNPCs(){ $("npcList").innerHTML=npcHTML(game.npcs); }
+function interact(id,kind){let n=game.npcs.find(x=>x.id===id),p=current();let score=kind==="support"?Math.round((n.relationship+20+n.loyalty/5)/5):Math.round((n.charisma+n.relationship)/20);let msg;if(kind==="meet"){n.relationship+=3;msg=`${n.name} agreed to a preliminary meeting. The relationship has warmed slightly.`;}else if(kind==="support"){let ok=n.relationship+Math.round((p.reputation-40)/4)+Math.round((n.loyalty-50)/8)>8;if(ok){n.relationship+=6;p.influence+=2;msg=`${n.name} is open to supporting your political plans, subject to further discussion.`;}else{n.relationship-=2;msg=`${n.name} declined to commit. They want to see more consistency before offering support.`;}}else{n.relationship+=1;msg=`You discussed ${rand(["the state budget","party priorities","local infrastructure","education policy","the next legislative session"])} with ${n.name}. ${n.trait==="pragmatic"?"They focused on practical compromises.":n.trait==="ideological"?"They emphasized their principles.":"They kept their cards close."}`;}n.history.push(msg);game.news.unshift({date:"Turn "+game.turn,title:"Political interaction: "+n.name,body:msg});save();alert(msg);render();}
+const actionCosts={
+ townhall:{hours:8,money:500,label:"Hold a town hall"},
+ fundraiser:{hours:6,money:1500,label:"Host a fundraiser"},
+ meeting:{hours:3,money:0,label:"Meet an NPC politician"},
+ policy:{hours:40,money:300,label:"Draft and introduce legislation"},
+ party:{hours:2,money:0,label:"Attend a party meeting"},
+ media:{hours:4,money:0,label:"Give a media interview"},
+ campaign:{hours:12,money:3000,label:"Build campaign organization"},
+ leadership:{hours:10,money:250,label:"Organize a leadership vote"}
+};
+function updateActionCost(){
+ let type=$("actionType")?.value||"townhall",c=actionCosts[type],p=current();
+ if(!$("actionCost"))return;
+ $("actionCost").textContent=`Cost: ${c.hours} hours · ${c.money.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})} · You have ${p.hours} hours and $${p.funds.toLocaleString()}`;
+ $("submitAction").disabled=p.hours<c.hours||p.funds<c.money||roundHasEnded();
+}
+function performAction(){
+ let p=current(),type=$("actionType").value,c=actionCosts[type],target=$("actionTarget").value.trim(),notes=$("actionNotes").value.trim();
+ if(roundHasEnded()){alert("This round has ended. Wait for the next round.");return;}
+ if(p.hours<c.hours){alert(`Not enough time. This action requires ${c.hours} hours; you have ${p.hours}.`);return;}
+ if(p.funds<c.money){alert(`Not enough funds. This action costs $${c.money.toLocaleString()}.`);return;}
+ let name=c.label,result="";
+ p.hours-=c.hours;p.funds-=c.money;
+ switch(type){
+ case"townhall":p.approval=Math.min(95,p.approval+2);p.reputation+=2;result="Constituent engagement improved public approval.";break;
+ case"fundraiser":p.funds+=9000;p.influence+=2;result="Raised $9,000 after event expenses and expanded the donor network.";break;
+ case"meeting":p.influence+=3;result="Built political connections and gathered information.";break;
+ case"policy":game.bills.push({title:target||"Untitled policy proposal",sponsor:p.name,status:"Drafted and introduced"});p.influence+=2;result="Spent 40 hours drafting and introducing the proposal. Legislative support still needs to be built.";break;
+ case"party":p.influence+=1;p.relationships.party=(p.relationships.party||0)+2;result="Attended a party meeting and strengthened internal relationships.";break;
+ case"media":p.reputation+=2;p.approval+=1;result="Raised public visibility; future coverage may affect approval.";break;
+ case"campaign":p.influence+=3;result="Expanded campaign organization and field capacity.";break;
+ case"leadership":p.influence+=4;result="You began organizing support among eligible colleagues.";break;
+ }
+ p.approval=Math.min(99,p.approval);p.reputation=Math.min(99,p.reputation);
+ p.actions.push({name,target,result,notes,hours:c.hours,money:c.money});
+ game.news.unshift({date:"Turn "+game.turn,title:p.name+": "+name,body:`${result} Time used: ${c.hours} hours. Funds spent: $${c.money.toLocaleString()}.`+(target?" Focus: "+target+".":"")+(notes?" Note: "+notes:"")});
+ save();render();
+ if(allPlayersOutOfHours())resolveRound("All players have used their 72 action-hours.");
+}
+function seekLeadership(role){let p=current();p.influence+=1;let n=rand(game.npcs);n.relationship+=2;let msg=`You began building a coalition for ${role}. ${n.name}, a ${n.office.toLowerCase()}, agreed to discuss the idea.`;game.news.unshift({date:"Turn "+game.turn,title:"Leadership maneuvering",body:msg});save();alert(msg);render();}
+function allPlayersOutOfHours(){return game.players.every(p=>p.hours<=0);}
+function roundHasEnded(){return game.roundResolved||Date.now()>=game.roundEndsAt;}
+function resolveRound(reason){
+ if(!game||game.roundResolved)return;
+ game.roundResolved=true;
+ let summary=[reason];
+ game.players.forEach(p=>{let drift=Math.random()<.5?-1:1;p.approval=Math.max(15,Math.min(95,p.approval+drift));p.hours=72;p.actions=[];});
+ game.npcs.forEach(n=>{
+  if(Math.random()<.12)n.relationship+=Math.random()<.5?-1:1;
+  if(Math.random()<.035){let old=n.office;n.office=rand(["State Representative","State Senator","Mayor","County Commissioner","Political consultant","Party chair"]);summary.push(`${n.name} changed roles from ${old} to ${n.office}.`);}
+ });
+ if(Math.random()<.45){let n=rand(game.npcs);let event=rand(["announced plans to seek higher office","criticized a proposed budget","endorsed a local initiative","resigned from a party committee","called for a legislative hearing","announced a new policy coalition"]);summary.push(`${n.name} ${event}.`);}
+ let finished=game.turn;
+ game.turn++;game.day+=14;game.roundResolved=false;game.roundEndsAt=Date.now()+game.roundDurationMs;
+ game.news.unshift({date:"Turn "+game.turn,title:"A new 14-day political round begins",body:"The previous round has resolved. Every player has 72 new action-hours. "+summary.join(" ")});
+ game.news.unshift({date:"Turn "+finished,title:"Turn resolved",body:summary.join(" ")});
+ save();render();showView("news");
+}
+function advanceTurn(){resolveRound("The players ended the round early.");}
+function updateClock(){
+ if(!game||$("game").classList.contains("hidden"))return;
+ if(Date.now()>=game.roundEndsAt&&!game.roundResolved){resolveRound("The three-minute real-world timer expired.");return;}
+ let remaining=Math.max(0,game.roundEndsAt-Date.now()),secs=Math.ceil(remaining/1000),m=String(Math.floor(secs/60)).padStart(2,"0"),s=String(secs%60).padStart(2,"0");
+ if($("roundTimer"))$("roundTimer").textContent=`${m}:${s}`;
+ if($("roundProgress"))$("roundProgress").style.width=`${Math.min(100,100*(1-remaining/game.roundDurationMs))}%`;
+ if($("roundStatus"))$("roundStatus").textContent=`14 in-game days · Turn ${game.turn}`;
+ if($("hourSummary"))$("hourSummary").textContent=`${game.players.reduce((a,p)=>a+p.hours,0)} total player-hours remaining`;
+ if($("submitAction"))updateActionCost();
+}
+function newsHTML(count){return `<div class="list log">${game.news.slice(0,count).map(n=>`<div class="log-entry"><span class="small">${esc(n.date)}</span><br><strong>${esc(n.title)}</strong><br>${esc(n.body)}</div>`).join("")}</div>`;}
+function resetWorld(){if(confirm("Start a new world? This replaces the saved prototype world in this browser.")){localStorage.removeItem("politicalGamePrototype02");game=null;$("game").classList.add("hidden");$("setup").classList.remove("hidden");}}
+initSetup();load();setInterval(updateClock,250);
+</script>
+</body></html>
